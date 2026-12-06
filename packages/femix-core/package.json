@@ -1,0 +1,9 @@
+{
+  "name": "@femix/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Python FEM engine. This package.json only lets Turborepo run its tests.",
+  "scripts": {
+    "test": "python -m unittest discover -s tests"
+  }
+}
