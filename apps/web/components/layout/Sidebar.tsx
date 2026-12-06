@@ -54,7 +54,11 @@ export function Sidebar() {
                       <span
                         aria-hidden="true"
                         className={`h-1.5 w-1.5 rounded-full ${
-                          item.status === "engine" ? "bg-emerald-500" : "bg-slate-300"
+                          item.status === "live"
+                            ? "bg-emerald-500"
+                            : item.status === "engine"
+                              ? "bg-amber-400"
+                              : "bg-slate-300"
                         }`}
                       />
                     </Link>
@@ -67,9 +71,10 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-6 border-t border-slate-200 px-2 pt-4 text-xs text-slate-500">
-        <p className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Engine ready
-          <span className="ml-2 h-1.5 w-1.5 rounded-full bg-slate-300" /> Planned
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Engine only</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-slate-300" /> Planned</span>
         </p>
         <p className="mt-2">v0.1.0 · research build</p>
         <p className="mt-0.5">Not certified engineering software.</p>

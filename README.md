@@ -2,16 +2,23 @@
 Finite Element Modeling & Integrated eXecution. Full spec: the project README.
 
 ## Status
-- Phase 1 done: 1D bar solver, verified against closed-form solutions.
-- Phase 2 in progress: 2D CST (plane stress / plane strain), von Mises, reactions,
-  equilibrium diagnostics, CSV + VTK export, JSON model import, structured mesh.
-- Web: platform shell + navigation; pages are honest about what is wired
-  (solver engine ready, API/UI pending). No result values are fabricated.
+- Solver (Python, verified): 1D bar; 2D CST plane stress / plane strain, von Mises,
+  reactions, equilibrium diagnostics, CSV + VTK export, JSON model import.
+- API (FastAPI, services/api): validate, solve, export, cantilever example generator.
+- Web (Next.js): Import -> Run -> Results -> Export work end to end against the API.
+  Other screens say honestly what is not wired yet. Nothing in the UI is hardcoded
+  result data. The workspace is in memory only: a page refresh clears it.
 
-## Commands
+## First-time setup
     pnpm install
-    pnpm test        # Python solver tests via turbo
-    pnpm dev         # web app on http://localhost:3000
+    pip install fastapi uvicorn      # API dependencies (once)
+
+## Daily commands
+    pnpm dev         # web on http://localhost:3000 and API on http://127.0.0.1:8000
+    pnpm test        # solver tests + API tests (via turbo)
     pnpm typecheck
+
+If the API packages are missing, `pnpm dev` still starts the web app and prints how to
+install them. API URL for the web proxy: env FEMIX_API_URL (default http://127.0.0.1:8000).
 
 Docs: docs/theory (formulations), docs/validation (benchmarks with measured errors).

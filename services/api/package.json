@@ -1,0 +1,10 @@
+{
+  "name": "@femix/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Python API. This package.json only lets Turborepo run it.",
+  "scripts": {
+    "dev": "python dev.py",
+    "test": "python -m unittest discover -s tests"
+  }
+}

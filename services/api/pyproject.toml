@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "femix-api"
+version = "0.1.0"
+description = "FEMIX HTTP API: thin wrapper around femix-core"
+requires-python = ">=3.10"
+# femix-core is a local package: install it first (pip install -e ../../packages/femix-core),
+# or just run from the monorepo: femix_api falls back to the sibling copy automatically.
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30"]
+
+[tool.setuptools.packages.find]
+include = ["femix_api*"]

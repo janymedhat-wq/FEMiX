@@ -71,3 +71,84 @@ export const SUPPORTED_ASSUMPTIONS: AnalysisAssumptions = {
   planeConditions: ["plane_stress", "plane_strain"],
   internalUnits: { length: "m", force: "N", stress: "Pa" },
 };
+
+// ---------------------------------------------------------------- API contract (v1)
+
+export interface Quantity {
+  value: number;
+  unit: string;
+}
+
+export interface BoundaryEntry {
+  node: number;
+  component: "x" | "y";
+  value: number;
+}
+
+/** femix.plane_model JSON document (femix-core io/model_json.py). SI units only. */
+export interface PlaneModelDoc {
+  schema: "femix.plane_model";
+  schema_version: "1.0";
+  units: { length: "m"; force: "N"; stress: "Pa" };
+  condition: PlaneCondition;
+  nodes: number[][];
+  elements: number[][];
+  material: { E: number[]; nu: number[] };
+  thickness: number[];
+  supports: BoundaryEntry[];
+  loads: BoundaryEntry[];
+}
+
+export interface ModelStats {
+  n_nodes: number;
+  n_elements: number;
+  n_dof: number;
+  n_supports: number;
+  n_loads: number;
+  condition: PlaneCondition;
+  bbox_m: number[][];
+}
+
+export interface CantileverParams {
+  length: Quantity;
+  height: Quantity;
+  thickness: Quantity;
+  E: Quantity;
+  nu: number;
+  nx: number;
+  ny: number;
+  tip_force: Quantity;
+  condition: PlaneCondition;
+}
+
+export interface CantileverResponse {
+  model: PlaneModelDoc;
+  stats: ModelStats;
+}
+
+export interface ValidateResponse {
+  valid: boolean;
+  errors: string[];
+  stats: ModelStats | null;
+}
+
+export interface SolveResponse {
+  api_version: string;
+  solver: { name: string; version: string };
+  timing: { solve_s: number };
+  result: PlaneSolverResult;
+  stats: ModelStats;
+}
+
+export interface HealthResponse {
+  status: "ok";
+  api_version: string;
+  solver: { name: string; version: string };
+  limits: { max_elements: number };
+}
+
+export interface ApiErrorBody {
+  error: { code: string; message: string; details?: unknown };
+}
+
+export type ExportFormat = "nodal_csv" | "elements_csv" | "reactions_csv" | "vtk";

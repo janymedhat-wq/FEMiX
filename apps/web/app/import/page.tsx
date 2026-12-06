@@ -1,21 +1,18 @@
-import { FeaturePage } from "@/components/layout/FeaturePage";
+import { ImportPanel } from "@/components/analysis/ImportPanel";
+import { ModelSummary } from "@/components/analysis/ModelSummary";
+import { PageHeader } from "@/components/layout/PageHeader";
 
-export default function Page() {
+export default function ImportPage() {
   return (
-    <FeaturePage
-      href="/import"
-      title="Import"
-      engine={[
-        "FEMIX plane model JSON (schema 1.0): nodes, triangles, material, supports, loads",
-        "SI units are enforced: files in other units are rejected, never converted silently",
-        "Validation with actionable errors: clockwise triangles, under-constrained bodies, bad materials"
-      ]}
-      planned={[
-        "Upload a model file and show a validation report before it joins the project",
-        "Gmsh .msh and CSV node/element import (not implemented yet)",
-        "Show element type, units and mesh statistics after import"
-      ]}
-      note="Only FEMIX JSON import exists today. Other formats are not supported yet."
-    />
+    <div className="mx-auto max-w-4xl px-8 py-8">
+      <PageHeader href="/import" title="Import" />
+      <div className="mt-6 space-y-5">
+        <ImportPanel />
+        <ModelSummary />
+        <p className="text-xs text-slate-400">
+          Only the FEMIX JSON format is supported. Gmsh and CSV mesh import are not implemented yet.
+        </p>
+      </div>
+    </div>
   );
 }
