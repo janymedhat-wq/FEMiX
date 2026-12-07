@@ -29,9 +29,9 @@ export const NAV: NavGroup[] = [
   {
     title: "Workspace",
     items: [
+      { label: "Workspace", href: "/", icon: "cube", status: "live", phase: "Phase 4", summary: "Your current model plus the library of templates, materials and elements." },
       { label: "New Project", href: "/projects/new", icon: "plus", status: "planned", phase: "Phase 3-4", summary: "Create a project and choose an analysis type." },
       { label: "My Projects", href: "/projects", icon: "folder", status: "planned", phase: "Phase 3", summary: "Projects, model revisions and run history." },
-      { label: "Examples", href: "/examples", icon: "cube", status: "engine", phase: "Phase 2", summary: "1D bar and 2D cantilever reference problems." },
     ],
   },
   {

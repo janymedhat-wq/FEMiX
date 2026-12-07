@@ -1,6 +1,7 @@
 import type {
   CantileverParams,
-  CantileverResponse,
+  ModelResponse,
+  TensionPlateParams,
   ApiErrorBody,
   ExportFormat,
   HealthResponse,
@@ -59,7 +60,9 @@ export function createClient(base: string) {
   return {
     health: () => json<HealthResponse>("/health"),
     createCantilever: (params: CantileverParams) =>
-      json<CantileverResponse>("/v1/examples/cantilever", params),
+      json<ModelResponse>("/v1/examples/cantilever", params),
+    createTensionPlate: (params: TensionPlateParams) =>
+      json<ModelResponse>("/v1/examples/tension-plate", params),
     validateModel: (model: unknown) => json<ValidateResponse>("/v1/models/validate", model),
     solvePlane: (model: PlaneModelDoc) => json<SolveResponse>("/v1/solve/plane", model),
     async exportFile(model: PlaneModelDoc, fmt: ExportFormat): Promise<{ filename: string; text: string }> {

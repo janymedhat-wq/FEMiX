@@ -1,4 +1,4 @@
-import { colorAt, gradientCss, normalize, range } from "@/lib/colormap";
+import { colorAt, gradientCss, isUniform, normalize, range } from "@/lib/colormap";
 import { fmtStress } from "@/lib/format";
 import { fitView } from "@/lib/geometry";
 
@@ -15,6 +15,7 @@ export function MeshViewport({ nodes, elements, values, label }: Props) {
   const view = fitView(nodes);
   const [lo, hi] = values ? range(values) : [0, 0];
   const dense = elements.length > 4000;
+  const uniform = values ? isUniform(lo, hi) : false;
 
   const polygons = elements.map((tri, e) => {
     const pts = tri
@@ -53,7 +54,7 @@ export function MeshViewport({ nodes, elements, values, label }: Props) {
           <div className="h-3 w-full rounded" style={{ background: gradientCss("to right") }} />
           <div className="mt-1 flex justify-between text-xs text-slate-600">
             <span>{fmtStress(lo)}</span>
-            <span className="text-slate-500">{label}</span>
+            <span className="text-slate-500">{uniform ? `${label} \u00b7 uniform` : label}</span>
             <span>{fmtStress(hi)}</span>
           </div>
           <p className="mt-1 text-xs text-slate-400">

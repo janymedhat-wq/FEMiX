@@ -22,11 +22,18 @@ export function colorAt(t: number): string {
   return "rgb(235,40,30)";
 }
 
-/** Map a value into [0,1]. A constant field maps to the middle of the scale. */
+/** Spreads below this fraction of the field's magnitude are floating-point noise, not variation. */
+export const UNIFORM_TOLERANCE = 1e-6;
+
+export function isUniform(min: number, max: number): boolean {
+  const scale = Math.max(Math.abs(min), Math.abs(max));
+  return !(max - min > UNIFORM_TOLERANCE * scale);
+}
+
+/** Map a value into [0,1]. A (numerically) uniform field maps to the middle of the scale. */
 export function normalize(v: number, min: number, max: number): number {
-  const span = max - min;
-  if (!(span > 0)) return 0.5;
-  return (v - min) / span;
+  if (isUniform(min, max)) return 0.5;
+  return (v - min) / (max - min);
 }
 
 export function gradientCss(direction: "to right" | "to top" = "to right"): string {

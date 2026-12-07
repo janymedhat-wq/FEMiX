@@ -31,6 +31,11 @@ def example_cantilever(params: dict | None = Body(default=None)):
     return service.make_cantilever(params)
 
 
+@app.post("/v1/examples/tension-plate")
+def example_tension_plate(params: dict | None = Body(default=None)):
+    return service.make_tension_plate(params)
+
+
 @app.post("/v1/models/validate")
 def validate_model(model: dict = Body(...)):
     return service.validate_model(model)

@@ -4,10 +4,13 @@ Finite Element Modeling & Integrated eXecution. Full spec: the project README.
 ## Status
 - Solver (Python, verified): 1D bar; 2D CST plane stress / plane strain, von Mises,
   reactions, equilibrium diagnostics, CSV + VTK export, JSON model import.
-- API (FastAPI, services/api): validate, solve, export, cantilever example generator.
-- Web (Next.js): Import -> Run -> Results -> Export work end to end against the API.
-  Other screens say honestly what is not wired yet. Nothing in the UI is hardcoded
-  result data. The workspace is in memory only: a page refresh clears it.
+- API (FastAPI, services/api): validate, solve, export, and two model templates
+  (cantilever plate, plate in tension).
+- Web (Next.js): a Workspace home with a Library (templates, materials, elements,
+  loads and supports) plus Import -> Run -> Results -> Export against the API.
+  Library items say honestly whether they are live, engine-only or planned.
+  Nothing in the UI is hardcoded result data. The workspace is in memory only:
+  a page refresh clears it.
 
 ## First-time setup
     pnpm install

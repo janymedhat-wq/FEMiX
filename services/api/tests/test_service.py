@@ -149,5 +149,45 @@ class TestExport(unittest.TestCase):
         self.assertEqual((cm.exception.status, cm.exception.code), (404, "unknown_format"))
 
 
+class TestTensionPlate(unittest.TestCase):
+    def test_defaults_and_exact_solution(self):
+        built = service.make_tension_plate(None)
+        self.assertEqual(built["stats"]["n_elements"], 2 * 20 * 10)
+        r = service.solve_plane(built["model"])["result"]
+        stress = np.array(r["fields"]["stress"]["values"])
+        np.testing.assert_allclose(stress[:, 0], 100e6, rtol=1e-9)        # sx = applied traction
+        np.testing.assert_allclose(r["fields"]["von_mises"]["values"], 100e6, rtol=1e-9)
+        nodes = np.array(built["model"]["nodes"])
+        disp = np.array(r["fields"]["displacement"]["values"])
+        np.testing.assert_allclose(disp[nodes[:, 0] > 2 - 1e-9, 0], 100e6 * 2 / 200e9, rtol=1e-9)
+
+    def test_units_and_material(self):
+        a = service.make_tension_plate({"nx": 4, "ny": 2, "traction": q(100, "MPa"),
+                                        "E": q(68.9, "GPa"), "nu": 0.33})
+        b = service.make_tension_plate({"nx": 4, "ny": 2, "traction": q(100000, "kPa"),
+                                        "E": q(68900, "MPa"), "nu": 0.33,
+                                        "thickness": q(10, "mm")})
+        self.assertEqual(a["model"]["loads"], b["model"]["loads"])
+        np.testing.assert_allclose(a["model"]["material"]["E"], b["model"]["material"]["E"])
+
+    def test_plane_strain_changes_the_answer(self):
+        base = {"nx": 4, "ny": 2}
+        ps = service.solve_plane(service.make_tension_plate(base)["model"])["result"]
+        pe = service.solve_plane(service.make_tension_plate({**base, "condition": "plane_strain"})["model"])["result"]
+        self.assertEqual(pe["condition"], "plane_strain")
+        sz = np.array(pe["fields"]["sigma_z"]["values"])
+        np.testing.assert_allclose(sz, 0.3 * 100e6, rtol=1e-9)             # sigma_z = nu*sigma_x
+        self.assertTrue(np.allclose(ps["fields"]["sigma_z"]["values"], 0.0))
+
+    def test_bad_parameters(self):
+        for params in ({"traction": q(100, "psi")}, {"traction": 5}, {"length": q(0, "m")},
+                       {"nx": 0}, {"nu": 0.5}):
+            with self.assertRaises(ApiError, msg=str(params)):
+                service.make_tension_plate(params)
+        with self.assertRaises(ApiError) as cm:
+            service.make_tension_plate({"nx": 300, "ny": 300})
+        self.assertEqual(cm.exception.status, 413)
+
+
 if __name__ == "__main__":
     unittest.main()

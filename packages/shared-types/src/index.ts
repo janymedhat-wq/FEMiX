@@ -121,9 +121,26 @@ export interface CantileverParams {
   condition: PlaneCondition;
 }
 
-export interface CantileverResponse {
+export interface ModelResponse {
   model: PlaneModelDoc;
   stats: ModelStats;
+}
+
+/** @deprecated use ModelResponse */
+export type CantileverResponse = ModelResponse;
+
+export type TemplateId = "cantilever" | "tension-plate";
+
+export interface TensionPlateParams {
+  length: Quantity;
+  height: Quantity;
+  thickness: Quantity;
+  E: Quantity;
+  nu: number;
+  nx: number;
+  ny: number;
+  traction: Quantity;
+  condition: PlaneCondition;
 }
 
 export interface ValidateResponse {

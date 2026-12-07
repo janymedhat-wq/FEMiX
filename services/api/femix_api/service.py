@@ -10,7 +10,7 @@ import math
 import time
 
 import femix
-from femix.core.plane_builders import cantilever_plate
+from femix.core.plane_builders import cantilever_plate, plate_in_tension
 from femix.core.plane_model import PLANE_CONDITIONS
 from femix.io import (dump_model_json, element_csv, load_model_json, nodal_csv,
                       reactions_csv, to_vtk)
@@ -116,35 +116,69 @@ def _solve(model):
 
 
 # ---------------------------------------------------------------- endpoints
-def make_cantilever(params: dict | None) -> dict:
-    """Build the 2D cantilever example. Quantities carry units; defaults match docs/validation."""
-    params = params or {}
+def _plate_common(params: dict, d: dict) -> dict:
+    """Validated parameters shared by the rectangular plate examples."""
     if not isinstance(params, dict):
         raise ApiError(400, "bad_request", "Body must be a JSON object.")
-    length = _qty(params, "length", "length", (10.0, "m"))
-    height = _qty(params, "height", "length", (1.0, "m"))
-    thickness = _qty(params, "thickness", "length", (0.1, "m"))
-    E = _qty(params, "E", "stress", (200.0, "GPa"))
-    tip = _qty(params, "tip_force", "force", (-1000.0, "N"))
-    nu = _number(params, "nu", 0.3)
-    nx, ny = _int(params, "nx", 80), _int(params, "ny", 8)
-    condition = params.get("condition", "plane_stress")
-    if condition not in PLANE_CONDITIONS:
+    out = {
+        "length": _qty(params, "length", "length", d["length"]),
+        "height": _qty(params, "height", "length", d["height"]),
+        "thickness": _qty(params, "thickness", "length", d["thickness"]),
+        "E": _qty(params, "E", "stress", (200.0, "GPa")),
+        "nu": _number(params, "nu", 0.3),
+        "nx": _int(params, "nx", d["nx"]),
+        "ny": _int(params, "ny", d["ny"]),
+        "condition": params.get("condition", "plane_stress"),
+    }
+    if out["condition"] not in PLANE_CONDITIONS:
         raise ApiError(422, "bad_parameter", f"'condition' must be one of {list(PLANE_CONDITIONS)}.")
-    for name, q in (("length", length), ("height", height), ("thickness", thickness), ("E", E)):
-        if q[0] <= 0:
+    for name in ("length", "height", "thickness", "E"):
+        if out[name][0] <= 0:
             raise ApiError(422, "bad_parameter", f"'{name}' must be > 0.")
+    nx, ny = out["nx"], out["ny"]
     if not (1 <= nx <= MAX_GRID and 1 <= ny <= MAX_GRID):
         raise ApiError(422, "bad_parameter", f"'nx' and 'ny' must be between 1 and {MAX_GRID}.")
     if 2 * nx * ny > MAX_ELEMENTS:
         raise ApiError(413, "model_too_large",
                        f"{2 * nx * ny} elements requested; the limit is {MAX_ELEMENTS}.")
+    return out
+
+
+def _finish(model) -> dict:
     try:
-        model = cantilever_plate(length, height, thickness, E, nu, nx, ny, tip, condition)
         validate_plane_model(model)
     except ModelValidationError as exc:
         raise ApiError(422, "invalid_model", str(exc)) from None
     return {"model": json.loads(dump_model_json(model)), "stats": _stats(model)}
+
+
+def make_cantilever(params: dict | None) -> dict:
+    """2D cantilever: left edge clamped, tip force shared over the right edge."""
+    params = params or {}
+    c = _plate_common(params, {"length": (10.0, "m"), "height": (1.0, "m"),
+                               "thickness": (0.1, "m"), "nx": 80, "ny": 8})
+    tip = _qty(params, "tip_force", "force", (-1000.0, "N"))
+    try:
+        model = cantilever_plate(c["length"], c["height"], c["thickness"], c["E"], c["nu"],
+                                 c["nx"], c["ny"], tip, c["condition"])
+    except ValueError as exc:
+        raise ApiError(422, "bad_parameter", str(exc)) from None
+    return _finish(model)
+
+
+def make_tension_plate(params: dict | None) -> dict:
+    """Uniform uniaxial tension: ux=0 on the left edge, traction on the right edge.
+    The CST solution is exact here: every element carries stress = traction."""
+    params = params or {}
+    c = _plate_common(params, {"length": (2.0, "m"), "height": (1.0, "m"),
+                               "thickness": (0.01, "m"), "nx": 20, "ny": 10})
+    traction = _qty(params, "traction", "stress", (100.0, "MPa"))
+    try:
+        model = plate_in_tension(c["length"], c["height"], c["thickness"], c["E"], c["nu"],
+                                 c["nx"], c["ny"], traction, c["condition"])
+    except ValueError as exc:
+        raise ApiError(422, "bad_parameter", str(exc)) from None
+    return _finish(model)
 
 
 def validate_model(doc) -> dict:
