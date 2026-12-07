@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `short:` applies on windows less than 640px tall (used to trim the sidebar footer) */
+@custom-variant short (@media (max-height: 640px));
+
 /* Explicit scan roots (relative to this file) so utilities are generated
    regardless of the working directory or .gitignore. */
 @source "../app";
@@ -15,4 +18,24 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Sidebar scroller: thin scrollbar that appears on hover, plus soft scroll shadows
+   (top/bottom) that hint there is more to scroll. Pure CSS. */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  background-color: #fff;
+  background-image:
+    linear-gradient(#fff 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(rgba(255, 255, 255, 0), #fff 70%),
+    radial-gradient(farthest-side at 50% 0, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0)),
+    radial-gradient(farthest-side at 50% 100%, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0));
+  background-position: center top, center bottom, center top, center bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px;
+  background-attachment: local, local, scroll, scroll;
+}
+.sidebar-scroll:hover {
+  scrollbar-color: #cbd5e1 transparent;
 }
